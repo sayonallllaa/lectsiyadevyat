@@ -776,38 +776,56 @@ function reducer(state, action) {
 /*--Добавление видео--*/
 
 const VIDEO_IDS = {
-  lec1: "https://vk.ru/video_ext.php?oid=-207897170&id=456239192&hd=4",
-  lec2: "https://vk.ru/video_ext.php?oid=-207897170&id=456239192&hash=46c929b6109649b3&hd=4",  
-  lec3: "https://vk.ru/video_ext.php?oid=-51126445&id=456239555&hash=f1fe390c2bea1203&hd=4",
-  lec4: "https://vk.ru/video_ext.php?oid=-58649000&id=168634167&hash=3f73669717a00818&hd=2",  
-  lec5: "https://vk.ru/video_ext.php?oid=-232774776&id=456239032&hash=cb2069ebfaf0a850&hd=4",  
-  lec6: "https://vkvideo.ru/video_ext.php?oid=-202221057&id=456239078&hash=88adfc6e38238460&hd=4",  
-  lec7: "https://vkvideo.ru/video_ext.php?oid=-202221057&id=456239078&hash=88adfc6e38238460&hd=4"
+    lec1: { oid: "-202221057", id: "456239020", hash: "23134c0064d1aaa3", page: "https://vkvideo.ru" },
+  lec2: { oid: "-207897170", id: "456239192", hash: "46c929b6109649b3", page: "https://vkvideo.ru" },
+  lec3: { oid: "-51126445", id: "456239555", hash: "f1fe390c2bea1203", page: "https://vkvideo.ru" },
+  lec4: { oid: "-58649000", id: "168634167", hash: "3f73669717a00818", page: "https://vkvideo.ru" },
+  lec5: { oid: "-232774776", id: "456239032", hash: "cb2069ebfaf0a850", page: "https://vkvideo.ru" },
+  lec6: { oid: "-202221057", id: "456239078", hash: "88adfc6e38238460", page: "https://vkvideo.ru" },
+  lec7: { oid: "-207897170", id: "456239216", hash: "", page: "https://vkvideo.ru" }
 };
 
 document.querySelectorAll('.vid').forEach((vid, index) => {
   const holder = vid.querySelector('.vid-holder');
   const btn = vid.querySelector('.vid-play');
+  const capLink = vid.querySelector('.vcap a');
+  const key = 'lec' + (index + 1);
+  const item = VIDEO_IDS[key];
+
+  if (capLink && item && item.page) {
+    capLink.href = item.page;
+    capLink.textContent = 'открыть в VK Видео →';
+  }
   if (!btn || !holder) return;
 
   btn.addEventListener('click', () => {
-    // Берём ID из data-vid ИЛИ из объекта VIDEO_IDS по порядку (lec1, lec2...)
-    const id = vid.dataset.vid || VIDEO_IDS['lec' + (index + 1)];
-    if (!id) {
-      holder.innerHTML = `<div style="padding:20px;color:var(--amber)">Вставьте ID видео в VIDEO_IDS (инструкция вверху страницы) — или пользуйтесь ссылкой под плеером.</div>`;
+    if (!item) {
+      holder.innerHTML = `<div style="padding:20px;color:var(--amber)">Видео не задано.</div>`;
       return;
     }
-      holder.innerHTML = `
+        const params = new URLSearchParams({
+      oid: item.oid,
+      id: item.id,
+      hd: "4"
+    });
+    if (item.hash) params.set("hash", item.hash);
+    const host = "vk.ru";
+    const path = "/video_ext.php";
+    const src = "https://" + host + path + "?" + params.toString();
+
+    holder.innerHTML = `
       <iframe
-        src="${id}&autoplay=1"
-        title="Видео лекции"
+        src="${src}"
+        title="Видео лекции ${index + 1}"
         allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;"
-        frameborder="0"
+        style="border:0"
         allowfullscreen>
       </iframe>
     `;
   });
 });
+
+
 document.querySelectorAll('.cpb').forEach(b => b.addEventListener('click', () => {
   const t = b.closest('.cp').querySelector('pre').innerText;
   const fin = () => { b.textContent = 'Скопировано ✓'; setTimeout(() => b.textContent = 'Скопировать', 1500); };
